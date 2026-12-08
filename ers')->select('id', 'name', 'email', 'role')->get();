@@ -1,0 +1,19 @@
+[90m= [39m[34;4mIlluminate\Support\Collection[39;24m {#8302
+    [34mall[39m: [
+      {#8301
+        +"[1mid[22m": [35m2[39m,
+        +"[1mname[22m": [32m"[39m[32mAdvanced Full Stacj[39m[32m"[39m,
+        +"[1muser_id[22m": [36mnull[39m,
+      },
+      {#8298
+        +"[1mid[22m": [35m5[39m,
+        +"[1mname[22m": [32m"[39m[32minteligent system[39m[32m"[39m,
+        +"[1muser_id[22m": [36mnull[39m,
+      },
+      {#8297
+        +"[1mid[22m": [35m6[39m,
+        +"[1mname[22m": [32m"[39m[32mai[39m[32m"[39m,
+        +"[1muser_id[22m": [35m1[39m,
+      },
+    ],
+  }
