@@ -134,3 +134,76 @@ label {
 .action-form button:hover {
     background: #b91c1c;
 }
+
+
+/* Week 5 additions */
+
+#search {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    margin: 15px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+#fetch-output {
+    background: #e2e8f0;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.modal-header h2 {
+    margin-top: 0;
+}
+
+.modal-body {
+    margin-top: 20px;
+}
+
+.modal-body p {
+    margin-bottom: 15px;
+}
+
+.modal-body button {
+    margin: 10px 5px 0 0;
+}
+
+.modal-body button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

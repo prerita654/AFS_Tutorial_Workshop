@@ -5,14 +5,39 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-    // Display courses
+    // Display courses and search courses
     public function index(Request $request)
     {
-        $courses = Course::latest()->get();
+        $query = Course::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('code', 'like', '%' . $search . '%');
+            });
+        }
+
+        $courses = $query->latest()->get();
+
+        if ($request->ajax()) {
+            return response()->json(
+                $courses->map(function ($course) {
+                    return [
+                        'id' => $course->id,
+                        'name' => $course->name,
+                        'code' => $course->code,
+                        'duration' => $course->duration,
+                        'fee' => $course->fee,
+                        'difficulty' => $course->difficulty,
+                    ];
+                })
+            );
+        }
 
         return view('courses.index', compact('courses'));
     }
@@ -81,12 +106,27 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully.');
     }
 
+    // Return delete confirmation partial - Admin only
+    public function delete(Course $course)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
+        return view(
+            'courses.partials.delete-confirmation',
+            compact('course')
+        );
+    }
+
     // Delete course - Admin only
-    public function destroy(Course $course)
+    public function destroy(Request $request, Course $course)
     {
         abort_unless(auth()->user()->role === 'admin', 403);
 
         $course->delete();
+
+        if ($request->ajax()) {
+            return response()->noContent();
+        }
 
         return redirect()->route('courses.index')
             ->with('success', 'Course deleted successfully.');

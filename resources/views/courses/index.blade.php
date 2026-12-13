@@ -3,13 +3,15 @@
 <html>
 <head>
     <title>Courses</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
 
 @include('components.navbar')
 
 <h1>Courses Management</h1>
+
 
 @if(session('success'))
     <div class="success">
@@ -23,8 +25,31 @@
     </a>
 @endif
 
+<h2>Fetch API Practice</h2>
 
-<table>
+<button type="button" id="fetch-get">
+    Test GET Request
+</button>
+
+<button type="button" id="fetch-post">
+    Test POST Request
+</button>
+
+<pre id="fetch-output"></pre>
+
+<h2>Search Courses</h2>
+
+<input
+    type="text"
+    id="search"
+    placeholder="Search by course name or code..."
+>
+
+<table id="courses-table"
+       data-admin="{{ auth()->user()->role === 'admin' ? '1' : '0' }}"
+       data-index-url="{{ route('courses.index') }}"
+       data-courses-url="{{ url('/courses') }}">
+
     <thead>
         <tr>
             <th>ID</th>
@@ -39,7 +64,7 @@
 
     <tbody>
         @forelse($courses as $course)
-            <tr>
+            <tr data-course-id="{{ $course->id }}">
                 <td>{{ $course->id }}</td>
                 <td>{{ $course->name }}</td>
                 <td>{{ $course->code }}</td>
@@ -48,22 +73,24 @@
                 <td>{{ $course->difficulty }}</td>
 
                 <td>
-    <a href="{{ route('courses.show', $course) }}">View</a>
+                    <a href="{{ route('courses.show', $course) }}">
+                        View
+                    </a>
 
-    @if(auth()->user()->role === 'admin')
-        |
-        <a href="{{ route('courses.edit', $course) }}">Edit</a>
+                    @if(auth()->user()->role === 'admin')
+                        |
+                        <a href="{{ route('courses.edit', $course) }}">
+                            Edit
+                        </a>
 
-        <form class="action-form"
-              action="{{ route('courses.destroy', $course) }}"
-              method="POST"
-              onsubmit="return confirm('Are you sure?')">
-            @csrf
-            @method('DELETE')
-            <button type="submit">Delete</button>
-        </form>
-    @endif
-</td>
+                        <button
+                            type="button"
+                            data-open-delete
+                            data-id="{{ $course->id }}">
+                            Delete
+                        </button>
+                    @endif
+                </td>
             </tr>
 
         @empty
@@ -73,6 +100,26 @@
         @endforelse
     </tbody>
 </table>
+
+<div id="course-modal" class="modal-overlay">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h2>Confirm Deletion?</h2>
+
+            <button type="button" data-modal-close>
+                X
+            </button>
+        </div>
+
+        <div class="modal-body" id="modal-body">
+            Loading...
+        </div>
+
+    </div>
+
+</div>
 
 </body>
 </html>

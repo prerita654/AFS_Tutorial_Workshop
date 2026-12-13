@@ -36,6 +36,9 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('courses', CourseController::class);
 
+    Route::get('/courses/{course}/delete', [CourseController::class, 'delete'])
+    ->name('courses.delete');
+
     Route::resource('students', StudentController::class);
 
 });
