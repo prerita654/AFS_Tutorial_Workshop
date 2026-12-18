@@ -42,6 +42,34 @@ class CourseController extends Controller
         return view('courses.index', compact('courses'));
     }
 
+
+public function search(Request $request)
+{
+    $search = $request->input('search', '');
+
+    $courses = Course::query()
+        ->where(function ($query) use ($search) {
+            $query->where('name', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%");
+        })
+        ->latest()
+        ->get();
+
+    return response()->json(
+        $courses->map(function ($course) {
+            return [
+                'id' => $course->id,
+                'name' => $course->name,
+                'code' => $course->code,
+                'duration' => $course->duration,
+                'fee' => $course->fee,
+                'difficulty' => $course->difficulty,
+            ];
+        })
+    );
+}
+
+
     // Show create form - Admin only
     public function create()
     {

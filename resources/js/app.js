@@ -63,9 +63,7 @@ if (postButton && fetchOutput) {
 }
 
 
-// ========================================
 // PART 2: COURSE DELETE MODAL
-// ========================================
 
 const courseTable = document.getElementById("courses-table");
 const modal = document.getElementById("course-modal");
@@ -77,6 +75,7 @@ if (courseTable && modal && modalBody) {
 
     const coursesUrl = courseTable.dataset.coursesUrl;
     const indexUrl = courseTable.dataset.indexUrl;
+    const searchUrl = courseTable.dataset.searchUrl;
     const isAdmin = courseTable.dataset.admin === "1";
 
     // Open delete confirmation modal
@@ -215,6 +214,12 @@ if (courseTable && modal && modalBody) {
 
         tbody.innerHTML = "";
 
+        const status = document.getElementById("course-search-status");
+
+if (status) {
+    status.textContent = courses.length + " course(s) found.";
+}
+
         if (courses.length === 0) {
 
             const row = document.createElement("tr");
@@ -303,7 +308,7 @@ if (courseTable && modal && modalBody) {
         try {
 
             const response = await fetch(
-                `${indexUrl}?${params}`,
+                `${searchUrl}?${params}`,
                 {
                     headers: {
                         Accept: "application/json",
@@ -324,12 +329,18 @@ if (courseTable && modal && modalBody) {
 
         } catch (error) {
 
-            if (error.name === "AbortError") {
-                return;
-            }
+    if (error.name === "AbortError") {
+        return;
+    }
 
-            console.error("Search error:", error);
-        }
+    console.error("Search error:", error);
+
+    const status = document.getElementById("course-search-status");
+
+    if (status) {
+        status.textContent = "Unable to search courses. Please try again.";
+    }
+}
     }
 
 
@@ -350,3 +361,144 @@ if (courseTable && modal && modalBody) {
 
 }
 
+// PART 4: STUDENT SEARCH AND PAGINATION
+
+const studentTable = document.getElementById("students-table");
+
+if (studentTable) {
+
+    const studentSearch = document.getElementById("student-search");
+    const studentStatus = document.getElementById("student-status");
+    const studentPage = document.getElementById("student-page");
+    const prevButton = document.getElementById("student-prev");
+    const nextButton = document.getElementById("student-next");
+
+    const studentUrl = studentTable.dataset.url;
+
+    let currentPage = 1;
+    let lastPage = 1;
+    let searchTimeout = null;
+    let studentController = null;
+
+    async function loadStudents(page = 1) {
+
+        if (studentController) {
+            studentController.abort();
+        }
+
+        studentController = new AbortController();
+
+        const params = new URLSearchParams({
+            search: studentSearch.value,
+            page: page
+        });
+
+        studentStatus.textContent = "Loading students...";
+
+        try {
+
+            const response = await fetch(
+                `${studentUrl}?${params}`,
+                {
+                    headers: {
+                        Accept: "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    signal: studentController.signal
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Server error: " + response.status);
+            }
+
+            const result = await response.json();
+
+            const tbody = studentTable.querySelector("tbody");
+
+            tbody.innerHTML = "";
+
+            currentPage = result.current_page;
+            lastPage = result.last_page;
+
+            if (result.data.length === 0) {
+
+                tbody.innerHTML =
+                    '<tr><td colspan="6">No students found.</td></tr>';
+
+            } else {
+
+                result.data.forEach(student => {
+
+                    const row = document.createElement("tr");
+
+                    [
+                        student.id,
+                        student.name,
+                        student.email,
+                        student.phone,
+                        student.address,
+                        student.date_of_birth
+                    ].forEach(value => {
+
+                        const cell = document.createElement("td");
+
+                        cell.textContent = value ?? "";
+
+                        row.appendChild(cell);
+                    });
+
+                    tbody.appendChild(row);
+                });
+            }
+
+            studentStatus.textContent =
+                result.total + " student(s) found.";
+
+            studentPage.textContent =
+                `Page ${currentPage} of ${lastPage}`;
+
+            prevButton.disabled = currentPage <= 1;
+            nextButton.disabled = currentPage >= lastPage;
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            console.error("Student search error:", error);
+
+            studentStatus.textContent =
+                "Unable to load students. Please try again.";
+        }
+    }
+
+    studentSearch.addEventListener("input", function () {
+
+        clearTimeout(searchTimeout);
+
+        if (studentController) {
+            studentController.abort();
+        }
+
+        searchTimeout = setTimeout(function () {
+            loadStudents(1);
+        }, 300);
+    });
+
+    prevButton.addEventListener("click", function () {
+        if (currentPage > 1) {
+            loadStudents(currentPage - 1);
+        }
+    });
+
+    nextButton.addEventListener("click", function () {
+        if (currentPage < lastPage) {
+            loadStudents(currentPage + 1);
+        }
+    });
+
+    loadStudents();
+
+}

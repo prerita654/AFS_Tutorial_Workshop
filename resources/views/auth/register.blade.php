@@ -1,50 +1,98 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
 
-    <h2>Register</h2>
+<body class="auth-page">
 
-    @if ($errors->any())
-        <div style="color: red;">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-heading">
+                <h1>Create Account</h1>
+                <p>Register to get started.</p>
+            </div>
+
+            @if ($errors->any())
+                <div class="auth-errors">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('register.submit') }}" method="POST">
+                @csrf
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ old('name') }}"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password_confirmation">Confirm Password</label>
+
+                    <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        placeholder="Confirm your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Register
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a href="{{ route('login') }}">Login</a>
+            </p>
+
         </div>
-    @endif
 
-    <form action="{{ route('register.submit') }}" method="POST">
-        @csrf
-
-        <label>Name:</label>
-        <input type="text" name="name" required>
-
-        <br><br>
-
-        <label>Email:</label>
-        <input type="email" name="email" required>
-
-        <br><br>
-
-        <label>Password:</label>
-        <input type="password" name="password" required>
-
-        <br><br>
-
-        <label>Confirm Password:</label>
-        <input type="password" name="password_confirmation" required>
-
-        <br><br>
-
-        <button type="submit">Register</button>
-    </form>
-
-    <p>Already have an account?
-        <a href="{{ route('login') }}">Login</a>
-    </p>
+    </div>
 
 </body>
 </html>

@@ -45,9 +45,12 @@
     placeholder="Search by course name or code..."
 >
 
+<p id="course-search-status"></p>
+
 <table id="courses-table"
        data-admin="{{ auth()->user()->role === 'admin' ? '1' : '0' }}"
        data-index-url="{{ route('courses.index') }}"
+       data-search-url="{{ route('courses.search') }}"
        data-courses-url="{{ url('/courses') }}">
 
     <thead>
